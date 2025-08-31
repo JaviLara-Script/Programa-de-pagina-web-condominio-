@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Condominios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(-100%);
+        }
+        .sidebar.active {
+            transform: translateX(0);
+        }
+        @media (min-width: 768px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Pantalla de Inicio de Sesión -->
+    <div id="login-screen" class="flex items-center justify-center flex-grow">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-sm border border-gray-200">
+            <div class="flex flex-col items-center mb-6">
+                <!-- Logotipo -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 text-blue-600 mb-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                </svg>
+                <h1 class="text-3xl font-bold text-gray-800">Condominio</h1>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">Usuario/Email</label>
+                    <input type="text" id="username" name="username" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+                    <input type="password" id="password" name="password" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                </div>
+                <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Iniciar Sesión
+                </button>
+            </form>
+            <p class="mt-4 text-center text-sm text-gray-600">
+                <a href="#" class="font-medium text-blue-600 hover:text-blue-500">¿Olvidaste tu contraseña?</a>
+            </p>
+            <div id="message" class="mt-4 text-center text-sm font-medium text-red-600 hidden"></div>
+        </div>
+    </div>
+
+    <!-- Panel de Condómino -->
+    <div id="condomino-panel" class="hidden flex-grow md:flex md:flex-row">
+        <!-- Barra de Navegación Lateral -->
+        <div id="sidebar" class="sidebar fixed inset-y-0 left-0 bg-white shadow-xl w-64 p-6 z-50 md:relative md:translate-x-0">
+            <div class="flex items-center mb-6">
+                <!-- Logotipo de la barra lateral -->
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-blue-600 mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                </svg>
+                <h2 class="text-xl font-bold text-gray-800">Condominio</h2>
+            </div>
+            <nav>
+                <a href="#" class="block py-2 px-4 rounded-lg text-gray-600 hover:bg-gray-100 font-medium my-1" data-section="dashboard">Dashboard</a>
+                <a href="#" class="block py-2 px-4 rounded-lg text-white bg-blue-600 font-medium my-1" data-section="estado-cuenta">Estado de Cuenta</a>
+                <a href="#" class="block py-2 px-4 rounded-lg text-gray-600 hover:bg-gray-100 font-medium my-1" data-section="pagos">Pagos</a>
+                <a href="#" class="block py-2 px-4 rounded-lg text-gray-600 hover:bg-gray-100 font-medium my-1" data-section="amenidades">Amenidades</a>
+                <a href="#" class="block py-2 px-4 rounded-lg text-gray-600 hover:bg-gray-100 font-medium my-1" data-section="quejas">Quejas</a>
+            </nav>
+        </div>
+
+        <!-- Botón para abrir el menú en móviles -->
+        <button id="menu-toggle" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-full bg-blue-600 text-white shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
+
+        <!-- Contenido Principal -->
+        <main class="flex-grow p-6 md:p-8">
+            <!-- Sección de Estado de Cuenta (visible por defecto) -->
+            <div id="estado-cuenta-section" class="bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Estado de Cuenta</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-gray-100 p-6 rounded-xl border border-gray-300">
+                        <p class="text-sm text-gray-500 font-medium">Monto Adeudado</p>
+                        <p class="text-2xl font-bold text-red-600 mt-1">Q 125.00</p>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-xl border border-gray-300">
+                        <p class="text-sm text-gray-500 font-medium">Cuota Mensual</p>
+                        <p class="text-2xl font-bold text-gray-800 mt-1">Q 120.00</p>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-xl border border-gray-300">
+                        <p class="text-sm text-gray-500 font-medium">Recargos por Mora</p>
+                        <p class="text-2xl font-bold text-orange-600 mt-1">Q 5.00</p>
+                    </div>
+                    <div class="bg-gray-100 p-6 rounded-xl border border-gray-300">
+                        <p class="text-sm text-gray-500 font-medium">Próximo Vencimiento</p>
+                        <p class="text-xl font-semibold text-gray-700 mt-1">15 de Octubre, 2025</p>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Últimos 5 Pagos Realizados</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white rounded-xl shadow-md border border-gray-200">
+                            <thead>
+                                <tr class="bg-gray-50 text-left text-sm font-medium text-gray-600">
+                                    <th class="py-3 px-6 rounded-tl-xl">Fecha</th>
+                                    <th class="py-3 px-6">Descripción</th>
+                                    <th class="py-3 px-6 rounded-tr-xl text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="py-4 px-6">25/09/2025</td>
+                                    <td class="py-4 px-6">Cuota de Mantenimiento (Septiembre)</td>
+                                    <td class="py-4 px-6 font-semibold text-right">Q 120.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">25/08/2025</td>
+                                    <td class="py-4 px-6">Cuota de Mantenimiento (Agosto)</td>
+                                    <td class="py-4 px-6 font-semibold text-right">Q 120.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">25/07/2025</td>
+                                    <td class="py-4 px-6">Cuota de Mantenimiento (Julio)</td>
+                                    <td class="py-4 px-6 font-semibold text-right">Q 120.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">25/06/2025</td>
+                                    <td class="py-4 px-6">Cuota de Mantenimiento (Junio)</td>
+                                    <td class="py-4 px-6 font-semibold text-right">Q 120.00</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-4 px-6">25/05/2025</td>
+                                    <td class="py-4 px-6">Cuota de Mantenimiento (Mayo)</td>
+                                    <td class="py-4 px-6 font-semibold text-right">Q 120.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Recibos</h2>
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0 md:space-x-4 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <label for="date-start" class="text-sm font-medium text-gray-700">Desde:</label>
+                            <input type="date" id="date-start" class="rounded-md border-gray-300 shadow-sm p-2 border">
+                            <label for="date-end" class="text-sm font-medium text-gray-700">Hasta:</label>
+                            <input type="date" id="date-end" class="rounded-md border-gray-300 shadow-sm p-2 border">
+                            <button class="bg-gray-200 text-gray-700 py-2 px-4 rounded-md font-medium hover:bg-gray-300">Filtrar</button>
+                        </div>
+                        <button class="bg-blue-600 text-white py-2 px-4 rounded-md font-medium hover:bg-blue-700 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Exportar
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-sm border border-gray-200">
+                            <p class="font-semibold text-gray-800">Recibo #1234</p>
+                            <p class="text-sm text-gray-500">Fecha: 25/09/2025</p>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-sm border border-gray-200">
+                            <p class="font-semibold text-gray-800">Recibo #1233</p>
+                            <p class="text-sm text-gray-500">Fecha: 25/08/2025</p>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-xl shadow-sm border border-gray-200">
+                            <p class="font-semibold text-gray-800">Recibo #1232</p>
+                            <p class="text-sm text-gray-500">Fecha: 25/07/2025</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Pagos -->
+            <div id="pagos-section" class="hidden bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Pagar Cuota de Mantenimiento</h1>
+                <p class="text-lg text-gray-600 mb-4">Monto a pagar: <span class="font-bold text-red-600">Q 125.00</span></p>
+                <div class="space-y-6 max-w-lg">
+                    <!-- Opción de Pago con Tarjeta -->
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                        <div class="flex items-center mb-4">
+                            <input type="radio" id="card-payment" name="payment-method" value="card" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                            <label for="card-payment" class="ml-2 block text-sm font-medium text-gray-700">Pago con Tarjeta (Simulado)</label>
+                        </div>
+                        <form id="card-form" class="space-y-4 hidden">
+                            <div>
+                                <label for="card-number" class="block text-sm font-medium text-gray-700">Número de Tarjeta</label>
+                                <input type="text" id="card-number" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                            </div>
+                            <div>
+                                <label for="card-name" class="block text-sm font-medium text-gray-700">Nombre en la Tarjeta</label>
+                                <input type="text" id="card-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                            </div>
+                            <div class="flex space-x-4">
+                                <div class="w-1/2">
+                                    <label for="exp-date" class="block text-sm font-medium text-gray-700">Fecha de Expiración</label>
+                                    <input type="text" id="exp-date" placeholder="MM/YY" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                                </div>
+                                <div class="w-1/2">
+                                    <label for="cvc" class="block text-sm font-medium text-gray-700">CVC</label>
+                                    <input type="text" id="cvc" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Pagar Q 125.00
+                            </button>
+                            <div id="card-message" class="mt-2 text-center text-sm font-medium text-green-600 hidden"></div>
+                        </form>
+                    </div>
+
+                    <!-- Opción de Pago con Transferencia -->
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                        <div class="flex items-center mb-4">
+                            <input type="radio" id="transfer-payment" name="payment-method" value="transfer" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                            <label for="transfer-payment" class="ml-2 block text-sm font-medium text-gray-700">Transferencia</label>
+                        </div>
+                        <form id="transfer-form" class="space-y-4 hidden">
+                            <p class="text-sm text-gray-500">Sube una captura de tu comprobante de transferencia para que el administrador verifique tu pago.</p>
+                            <div>
+                                <label for="transfer-file" class="block text-sm font-medium text-gray-700">Comprobante (Imagen)</label>
+                                <input type="file" id="transfer-file" accept="image/*" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                            </div>
+                            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Enviar para Revisión
+                            </button>
+                            <div id="transfer-message" class="mt-2 text-center text-sm font-medium text-green-600 hidden"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Amenidades -->
+            <div id="amenidades-section" class="hidden bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Amenidades del Condominio</h1>
+                <div class="space-y-8">
+                    <!-- Amenidades con Reserva -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Amenidades con Reserva</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-5.25v5.25m-3-10.5v10.5m-3-10.5h15.75c1.035 0 1.954.556 2.459 1.432M1.5 10.5h15.75m-15.75-3h15.75m-15.75 3c0 .876 1.054 1.432 1.559 2.432M1.5 7.5h15.75m-15.75-3h15.75c1.035 0 1.954-.556 2.459-1.432M1.5 4.5h15.75m-15.75-3h15.75M.75 1.5h15.75c1.035 0 1.954-.556 2.459-1.432" />
+                                </svg>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Salón de Usos Múltiples</p>
+                                    <p class="text-sm text-gray-500">Límite de 4h por reserva</p>
+                                </div>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 01-9-9 9 9 0 019-9 9 9 0 019 9 9 9 0 01-9 9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                                </svg>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Salas de Reuniones</p>
+                                    <p class="text-sm text-gray-500">Límite de 2h por reserva</p>
+                                </div>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.75 6.75a3 3 0 10-3 3h3a3 3 0 103-3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.75 14.25a3 3 0 10-3 3h3a3 3 0 103-3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 6.75a3 3 0 10-3 3h3a3 3 0 103-3z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25a3 3 0 10-3 3h3a3 3 0 103-3z" />
+                                </svg>
+                                <div>
+                                    <p class="font-semibold text-gray-800">Cancha Polideportiva</p>
+                                    <p class="text-sm text-gray-500">Límite de 2h por reserva</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="reserve-message" class="mt-4 text-center text-sm font-medium text-red-600 hidden">
+                            <p>¡Atención! No puede realizar reservas porque tiene un recargo por mora pendiente.</p>
+                        </div>
+                    </div>
+                    <!-- Amenidades sin Reserva -->
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Amenidades sin Reserva</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 009-9A9 9 0 0012 3a9 9 0 00-9 9 9 9 0 009 9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-6h-3" />
+                                </svg>
+                                <p class="font-semibold text-gray-800">Piscina</p>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 009-9A9 9 0 0012 3a9 9 0 00-9 9 9 9 0 009 9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-6h-3" />
+                                </svg>
+                                <p class="font-semibold text-gray-800">Juegos Infantiles</p>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 009-9A9 9 0 0012 3a9 9 0 00-9 9 9 9 0 009 9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-6h-3" />
+                                </svg>
+                                <p class="font-semibold text-gray-800">Caminamiento</p>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-xl shadow-sm border border-gray-200 flex items-center space-x-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-blue-600">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 009-9A9 9 0 0012 3a9 9 0 00-9 9 9 9 0 009 9z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-6h-3" />
+                                </svg>
+                                <p class="font-semibold text-gray-800">Gimnasio al Aire Libre</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Quejas -->
+            <div id="quejas-section" class="hidden bg-white p-8 rounded-2xl shadow-xl border border-gray-200">
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Quejas y Comunicación</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Formulario para nueva queja -->
+                    <div class="p-6 rounded-xl border border-gray-200 bg-gray-50">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Escribir una Nueva Queja</h2>
+                        <form id="complaint-form" class="space-y-4">
+                            <div>
+                                <label for="complaint-subject" class="block text-sm font-medium text-gray-700">Asunto</label>
+                                <input type="text" id="complaint-subject" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                            </div>
+                            <div>
+                                <label for="complaint-message" class="block text-sm font-medium text-gray-700">Mensaje</label>
+                                <textarea id="complaint-message" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border"></textarea>
+                            </div>
+                            <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Enviar Queja
+                            </button>
+                            <div id="complaint-message-status" class="mt-2 text-center text-sm font-medium text-green-600 hidden"></div>
+                        </form>
+                    </div>
+                    <!-- Historial de quejas -->
+                    <div class="p-6 rounded-xl border border-gray-200 bg-gray-50">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Historial de Quejas</h2>
+                        <div class="space-y-4">
+                            <!-- Ejemplo de queja resuelta -->
+                            <div class="p-4 rounded-xl border border-gray-300 bg-white shadow-sm">
+                                <h3 class="font-bold text-gray-800">Asunto: Falla en la luz del pasillo</h3>
+                                <p class="text-sm text-gray-500 mt-1">**Condómino:** ¿Cuándo lo repararán?</p>
+                                <p class="text-sm text-gray-500 mt-1">**Admin:** La reparación está programada para mañana a las 10 am.</p>
+                                <button class="mt-2 text-sm text-green-600 font-medium hover:underline">Marcar como Resuelta</button>
+                            </div>
+                            <!-- Ejemplo de queja pendiente -->
+                            <div class="p-4 rounded-xl border border-gray-300 bg-white shadow-sm">
+                                <h3 class="font-bold text-gray-800">Asunto: Ruido en la piscina</h3>
+                                <p class="text-sm text-gray-500 mt-1">**Condómino:** Hay mucho ruido en el área de la piscina después de las 10 pm.</p>
+                                <p class="text-sm text-gray-500 italic mt-1">Esperando respuesta del administrador...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginScreen = document.getElementById('login-screen');
+            const condominoPanel = document.getElementById('condomino-panel');
+            const loginForm = document.getElementById('login-form');
+            const messageDiv = document.getElementById('message');
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelectorAll('#sidebar nav a');
+            const sections = document.querySelectorAll('main > div');
+
+            // Manejo de la autenticación
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = e.target.username.value;
+                const password = e.target.password.value;
+
+                // Simulación de autenticación (cualquier valor que no esté vacío)
+                if (username && password) {
+                    messageDiv.classList.add('hidden');
+                    loginScreen.classList.add('hidden');
+                    condominoPanel.classList.remove('hidden');
+                    condominoPanel.classList.add('flex');
+                } else {
+                    messageDiv.textContent = 'Por favor, ingrese usuario y contraseña.';
+                    messageDiv.classList.remove('hidden');
+                }
+            });
+
+            // Manejo del menú lateral en móviles
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+
+            // Manejo de las secciones del panel
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = e.target.dataset.section;
+
+                    // Ocultar todas las secciones
+                    sections.forEach(section => section.classList.add('hidden'));
+
+                    // Mostrar la sección seleccionada
+                    document.getElementById(`${sectionId}-section`).classList.remove('hidden');
+
+                    // Actualizar el estado activo del menú
+                    navLinks.forEach(navLink => navLink.classList.remove('bg-blue-600', 'text-white'));
+                    navLinks.forEach(navLink => navLink.classList.add('text-gray-600', 'hover:bg-gray-100'));
+                    e.target.classList.add('bg-blue-600', 'text-white');
+                    e.target.classList.remove('text-gray-600', 'hover:bg-gray-100');
+
+                    // Ocultar la barra lateral en móviles después de la selección
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+
+            // Lógica para mostrar/ocultar formularios de pago
+            const paymentMethods = document.querySelectorAll('input[name="payment-method"]');
+            const cardForm = document.getElementById('card-form');
+            const transferForm = document.getElementById('transfer-form');
+
+            paymentMethods.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    cardForm.classList.add('hidden');
+                    transferForm.classList.add('hidden');
+                    if (e.target.value === 'card') {
+                        cardForm.classList.remove('hidden');
+                    } else if (e.target.value === 'transfer') {
+                        transferForm.classList.remove('hidden');
+                    }
+                });
+            });
+
+            // Simulación de envío de formularios de pago y quejas
+            document.getElementById('card-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('¡Pago con tarjeta simulado exitoso!');
+                document.getElementById('card-message').textContent = 'Pago realizado exitosamente.';
+                document.getElementById('card-message').classList.remove('hidden');
+            });
+
+            document.getElementById('transfer-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('¡Comprobante de transferencia enviado para revisión!');
+                document.getElementById('transfer-message').textContent = 'Comprobante enviado exitosamente. Esperando verificación del administrador.';
+                document.getElementById('transfer-message').classList.remove('hidden');
+            });
+
+            document.getElementById('complaint-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('¡Queja enviada con éxito!');
+                document.getElementById('complaint-message-status').textContent = 'Queja enviada exitosamente. Un administrador le responderá pronto.';
+                document.getElementById('complaint-message-status').classList.remove('hidden');
+            });
+
+            // Simulación de mora para mostrar mensaje de amenidades
+            const hasMora = true; // Cambiar a 'false' para probar el caso contrario
+            if (hasMora) {
+                document.getElementById('reserve-message').classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
